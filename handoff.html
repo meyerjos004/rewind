@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>KAIROS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#f7f5f0}@media(prefers-color-scheme:dark){html,body{background:#121110}}</style></head><body>
+<script>
+/* KING_HANDOFF (King, Nov 28: "it should be able to tell by device"). This page lives on the OLD KAIROS address (meyerjos004.github.io/rewind).
+   Browsers and the desktop app keep each person's sign-in per address, so the new address starts blank. The new site bounces here once:
+   this page reads the sign-in this device already has for the old address and hands it back, so the person is signed straight in
+   (or at least has their email filled in). It only ever sends to KAIROS's own addresses, in the part of the link that never reaches a server. */
+(function () {
+  var OK = /^https:\/\/(app\.kairos|test\.kairos)\.meyerlabs\.dev\//, q = new URLSearchParams(location.search), back = q.get("back") || "https://app.kairos.meyerlabs.dev/", out = {};
+  if (!OK.test(back) && !/^http:\/\/(localhost|127\.0\.0\.1|rw)(:\d+)?\//.test(back)) back = "https://app.kairos.meyerlabs.dev/";
+  try {
+    var ref = /^https:\/\/test\.kairos\./.test(back) ? "cqetawiuvnwkmmcrluxj" : "ojmjhqzmkombxrqlknuw", k = "sb-" + ref + "-auth-token"; if (!localStorage.getItem(k)) k = null;   // KING_HANDOFF2: the old address can hold a TEST and a Live sign-in; hand back only the one for where you are going
+    if (k) { var s = JSON.parse(localStorage.getItem(k)); s = (s && s.currentSession) || s; if (s && s.refresh_token) out.rt = s.refresh_token; if (s && s.user && s.user.email) out.em = s.user.email; }
+    if (!out.em && localStorage.getItem("kz-email")) out.em = localStorage.getItem("kz-email");
+  } catch (e) {}
+  var u = back.replace(/#.*$/, "") + "#kzh=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(out)))));
+  location.replace(u);
+})();
+</script></body></html>
